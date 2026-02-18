@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOMTNA · المجتمع الخاص</title>
+    
+    <!-- Font Awesome للأيقونات الاحترافية (بدون إيموجي) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* ===== إعدادات أساسية ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #ffffff;
+        }
+
+        /* ===== شاشة البداية (Splash Screen) ===== */
+        .splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* الحاوية الرئيسية للمحتوى */
+        .splash-content {
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* ===== حاوية الشعار ===== */
+        .logo-wrapper {
+            margin-bottom: 2.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .logo-wrapper img {
+            width: 140px;
+            height: 140px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0, 102, 255, 0.15));
+            border-radius: 28px;
+            background: white;
+            padding: 12px;
+            box-shadow: 0 15px 35px -8px rgba(0,85,204,0.2);
+        }
+
+        /* ===== نص "Powered By" احترافي ===== */
+        .powered-section {
+            margin: 2rem 0 1.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #1e3a8a;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        .powered-section i {
+            font-size: 1.4rem;
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.08);
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        .powered-text {
+            font-size: 1.3rem;
+            font-weight: 400;
+        }
+
+        .powered-text strong {
+            font-weight: 600;
+            color: #0f2b63;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 3px;
+        }
+
+        /* ===== أيقونات التحميل (بدون إيموجي) ===== */
+        .loading-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            margin: 2.5rem 0 1.2rem 0;
+        }
+
+        .loading-indicator i {
+            font-size: 2rem;
+            color: #2563eb;
+            opacity: 0.3;
+            animation: pulse 1.5s infinite;
+        }
+
+        .loading-indicator i:nth-child(2) {
+            animation-delay: 0.2s;
+            color: #3b82f6;
+        }
+
+        .loading-indicator i:nth-child(3) {
+            animation-delay: 0.4s;
+            color: #60a5fa;
+        }
+
+        .loading-indicator i:nth-child(4) {
+            animation-delay: 0.6s;
+            color: #93c5fd;
+        }
+
+        /* ===== شريط التقدم (5 ثواني) ===== */
+        .progress-container {
+            width: 280px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 100px;
+            margin: 20px auto 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #1e40af);
+            border-radius: 100px;
+            transition: width 5s linear; /* بالضبط 5 ثواني */
+        }
+
+        /* ===== النص الثانوي ===== */
+        .status-text {
+            margin-top: 18px;
+            font-size: 0.95rem;
+            color: #4b5563;
+            letter-spacing: 0.5px;
+        }
+
+        .status-text i {
+            font-size: 0.8rem;
+            margin-left: 6px;
+            color: #2563eb;
+        }
+
+        /* ===== animations ===== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* ===== الـ iframe ===== */
+        .site-iframe {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            background: white;
+        }
+
+        .site-iframe.loaded {
+            opacity: 1;
+        }
+
+        /* حماية بسيطة */
+        .no-click {
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة التحميل Splash -->
+    <div class="splash" id="splashScreen">
+        <div class="splash-content">
+            
+            <!-- الشعار (الرابط الصحيح) -->
+            <div class="logo-wrapper">
+                <img src="https://id-preview--665f6200-4f89-45d4-b5cb-0be389a2a193.lovable.app/logo.png" 
+                     alt="HOMTNA Logo"
+                     onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'140\' height=\'140\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%232563eb\' rx=\'20\'/%3E%3Ctext x=\'50\' y=\'68\' font-size=\'44\' text-anchor=\'middle\' fill=\'%23ffffff\' font-weight=\'bold\'%3EH%3C/text%3E%3C/svg%3E'">
+            </div>
+
+            <!-- Powered by Yanis Mesbahi (بدون إيموجي) -->
+            <div class="powered-section">
+                <i class="fas fa-bolt"></i>
+                <span class="powered-text">POWERED BY <strong>YANIS MESBAHI</strong></span>
+                <i class="fas fa-code"></i>
+            </div>
+
+            <!-- أيقونات تحميل احترافية (4 أيقونات مختلفة) -->
+            <div class="loading-indicator">
+                <i class="fas fa-circle-nodes"></i>
+                <i class="fas fa-cloud-arrow-up"></i>
+                <i class="fas fa-gear"></i>
+                <i class="fas fa-wifi"></i>
+            </div>
+
+            <!-- شريط التقدم (5 ثواني بالضبط) -->
+            <div class="progress-container">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- نص الحالة يتغير مع الوقت -->
+            <div class="status-text" id="statusMessage">
+                <i class="fas fa-spinner-third fa-spin"></i> جاري تجهيز المنصة...
+            </div>
+        </div>
+    </div>
+
+    <!-- Iframe للموقع الأصلي -->
+    <iframe class="site-iframe" id="mainIframe" title="HOMTNA Community"></iframe>
+
+    <script>
+        (function() {
+            // 🔐 الرابط الأصلي مشفر بـ Base64
+            const encodedUrl = "aHR0cHM6Ly9wb256aS1leHBsYWluZWQubG92YWJsZS5hcHA=";
+            const realUrl = atob(encodedUrl);
+
+            // العناصر
+            const splash = document.getElementById('splashScreen');
+            const iframe = document.getElementById('mainIframe');
+            const progressFill = document.getElementById('progressFill');
+            const statusEl = document.getElementById('statusMessage');
+
+            // نص الحالة حسب الوقت
+            const messages = [
+                "جاري تجهيز المنصة...",
+                "تحميل البيانات الآمنة...",
+                "الاتصال بالخوادم...",
+                "تهيئة واجهة المستخدم...",
+                "مرحباً بك في HOMTNA 👋"
+            ];
+
+            let step = 0;
+            let startTime = Date.now();
+
+            // 1. بدأ التحميل
+            iframe.src = realUrl;
+
+            // 2. تحريك شريط التقدم لمدة 5 ثواني بالضبط
+            setTimeout(() => {
+                progressFill.style.width = '100%';
+            }, 50); // تأخير بسيط لضمان ظهور الحركة
+
+            // 3. تحديث النص كل ثانية (5 ثواني = 5 تغييرات)
+            const messageInterval = setInterval(() => {
+                if (step < messages.length - 1) {
+                    step++;
+                    statusEl.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> ${messages[step]}`;
+                }
+            }, 1000);
+
+            // 4. عند اكتمال تحميل الـ iframe (أو بعد 5 ثواني أيهما أبطأ)
+            function finishLoading() {
+                clearInterval(messageInterval);
+                
+                // نص نهائي
+                statusEl.innerHTML = `<i class="fas fa-check-circle" style="color:#22c55e;"></i> جاهز!`;
+                
+                // تأخير بسيط ثم إخفاء splash
+                setTimeout(() => {
+                    splash.style.opacity = '0';
+                    splash.style.pointerEvents = 'none';
+                    iframe.classList.add('loaded');
+                    
+                    // إزالة splash نهائياً بعد الإخفاء
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                    }, 600);
+                }, 400);
+            }
+
+            // حالة iframe: عند التحميل
+            iframe.onload = function() {
+                console.log('✅ Iframe loaded');
+                
+                // نحسب كم مضى من الوقت
+                let elapsed = Date.now() - startTime;
+                let remaining = Math.max(0, 5000 - elapsed);
+                
+                // نضمن بقاء splash 5 ثواني على الأقل
+                setTimeout(finishLoading, remaining);
+            };
+
+            // لو فشل التحميل
+            iframe.onerror = function() {
+                console.error('❌ فشل التحميل');
+                statusEl.innerHTML = '<i class="fas fa-triangle-exclamation" style="color:#ef4444;"></i> فشل الاتصال، حاول مرة أخرى';
+                progressFill.style.background = '#ef4444';
+            };
+
+            // الحماية الأساسية
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('keydown', e => {
+                if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I') || (e.ctrlKey && e.key === 'U')) {
+                    e.preventDefault();
+                }
+            });
+
+        })();
+    </script>
+
+    <!-- في حال تعطيل JavaScript -->
+    <noscript>
+        <div style="position:fixed; top:0; left:0; width:100%; height:100%; background:#fff; color:#1e3a8a; display:flex; align-items:center; justify-content:center; font-family:sans-serif; text-align:center; padding:20px;">
+            <div>⚠️ يرجى تفعيل JavaScript لعرض الموقع</div>
+        </div>
+    </noscript>
+
+</body>
+</html>
